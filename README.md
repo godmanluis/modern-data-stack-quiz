@@ -4,122 +4,116 @@ Test your practical knowledge across **Data Engineering**, **Analytics Engineeri
 
 > **Try it in your browser:** open [`index.html`](index.html). To play in your terminal, run `python quiz.py`.
 
-The repository includes a collapsible-answer Markdown quiz, a browser-based quiz with topic filters, and a zero-dependency Python CLI. The CLI includes additional stack-specific questions.
+The repository includes this collapsible-answer Markdown quiz, a browser-based quiz with topic filters, and a zero-dependency Python CLI. The questions in `quiz.py` are the source of truth for this README and the browser quiz.
+
+To regenerate the README and browser questions after editing the CLI quiz, run `python sync_quiz.py`.
 
 ---
 
 ## 🛠️ Data Engineering
 
-### 1. What is a primary advantage of the ELT (Extract, Load, Transform) pattern over traditional ETL in modern cloud data warehouses?
-- **A)** It minimizes raw data storage costs by filtering everything before landing.
-- **B)** It completely eliminates the need for schema definitions.
-- **C)** It leverages the elastic compute power of the cloud data warehouse to transform data after loading.
-- **D)** It ensures real-time streaming with zero pipeline lag.
+### 1. What is a primary advantage of the ELT pattern over traditional ETL in cloud warehouses?
+- **A)** Minimizes raw data storage costs by filtering everything before landing.
+- **B)** Completely eliminates the need for schema definitions.
+- **C)** Leverages elastic cloud warehouse compute to transform data after loading.
+- **D)** Ensures real-time streaming with zero pipeline lag.
 
 <details>
 <summary><b>Click to reveal answer</b></summary>
 
-**Correct Answer:** **C**  
-*Explanation:* ELT pushes heavy transformations down into scalable cloud warehouses (e.g., Snowflake, BigQuery, Databricks) rather than relying on external transformation servers.
+**Correct Answer:** **C**<br>
+*Explanation:* ELT pushes heavy transformations into scalable cloud warehouses (Snowflake, BigQuery, Databricks).
 </details>
 
----
-
-### 2. In stream processing frameworks like Apache Flink or Kafka Streams, what does a "tumbling window" do?
+### 2. In stream processing (Flink, Kafka Streams), what does a 'tumbling window' do?
 - **A)** Groups events into contiguous, non-overlapping time intervals.
-- **B)** Creates overlapping time-based intervals that slide forward continuously.
-- **C)** Triggers computations only when the data stream goes idle for a set threshold.
+- **B)** Creates overlapping intervals that slide forward continuously.
+- **C)** Triggers computations only when the stream goes idle.
 - **D)** Retains data indefinitely in a compact topic log.
 
 <details>
 <summary><b>Click to reveal answer</b></summary>
 
-**Correct Answer:** **A**  
-*Explanation:* Tumbling windows slice a continuous stream into fixed-size, non-overlapping chunks (e.g., every 5 minutes). Overlapping intervals describe a *sliding window*.
+**Correct Answer:** **A**<br>
+*Explanation:* Tumbling windows slice streams into fixed-size, non-overlapping chunks (e.g., every 5 minutes).
 </details>
 
----
-
-### 3. In a columnar cloud data warehouse, what is the primary benefit of partitioning a large table by a date column?
-- **A)** It allows query engines to skip scanning entire chunks of irrelevant data (partition pruning).
-- **B)** It automatically encrypts the data at rest using AES-256.
-- **C)** It forces the database to maintain a B-tree index on every single text column.
-- **D)** It converts string columns into integer hash codes to save RAM.
+### 3. In a columnar cloud warehouse, what is the primary benefit of partitioning a table by date?
+- **A)** Allows query engines to skip scanning irrelevant data blocks (partition pruning).
+- **B)** Automatically encrypts data at rest using AES-256.
+- **C)** Maintains a B-tree index on every text column.
+- **D)** Converts strings into integer hashes to save RAM.
 
 <details>
 <summary><b>Click to reveal answer</b></summary>
 
-**Correct Answer:** **A**  
-*Explanation:* Partition pruning enables the query engine to ignore storage blocks outside the query's date filter, dramatically reducing scan costs and latency.
+**Correct Answer:** **A**<br>
+*Explanation:* Partition pruning lets the engine ignore storage blocks outside your date filter, saving cost and time.
 </details>
+
 
 ---
 
 ## 🏗️ Analytics Engineering
 
-### 4. In a star schema data warehouse design, what typically characterizes a Dimension table?
-- **A)** It contains high-volume, frequently updated transactional measurements and foreign keys.
-- **B)** It is heavily normalized into 3NF or BCNF to reduce storage.
-- **C)** It contains only aggregated summary numbers pre-computed daily.
-- **D)** It stores descriptive attributes (e.g., customer name, store region) and a primary key used to slice facts.
+### 4. In a star schema design, what typically characterizes a Dimension table?
+- **A)** Contains high-volume transactional measurements and foreign keys.
+- **B)** Heavily normalized into 3NF/BCNF to save storage.
+- **C)** Contains only pre-computed daily summary numbers.
+- **D)** Stores descriptive attributes (customer, region) and a primary key to slice facts.
 
 <details>
 <summary><b>Click to reveal answer</b></summary>
 
-**Correct Answer:** **D**  
-*Explanation:* Dimension tables provide the "who, what, where, and when" descriptive context for numeric metrics stored in fact tables.
+**Correct Answer:** **D**<br>
+*Explanation:* Dimensions provide the descriptive 'who, what, where, when' context for numeric fact tables.
 </details>
 
----
-
-### 5. When using dbt (Data Build Tool), which materialization strategy processes only new or updated records since the last run and appends them to the target table?
-- **A)** `view`
-- **B)** `incremental`
-- **C)** `table`
-- **D)** `ephemeral`
+### 5. In dbt, which materialization strategy processes only new/updated records since the last run?
+- **A)** view
+- **B)** incremental
+- **C)** table
+- **D)** ephemeral
 
 <details>
 <summary><b>Click to reveal answer</b></summary>
 
-**Correct Answer:** **B**  
-*Explanation:* The `incremental` materialization inserts or updates only new records since the last run, saving compute time on large datasets.
+**Correct Answer:** **B**<br>
+*Explanation:* Incremental models insert or update only new records, avoiding full table rebuilds.
 </details>
 
----
-
-### 6. In modern analytics engineering, what is a generic data assertion (like `not_null` and `unique` in dbt) primarily designed to catch?
-- **A)** Syntax errors in the underlying warehouse engine compiler.
-- **B)** Slow execution times of heavy window functions.
-- **C)** Excessive cloud storage billing spikes.
-- **D)** Violations of business logic and data integrity assumptions before downstream consumption.
+### 6. What are generic data assertions (like `not_null` and `unique` in dbt) designed to catch?
+- **A)** Syntax errors in the warehouse compiler.
+- **B)** Slow execution times of window functions.
+- **C)** Cloud storage billing spikes.
+- **D)** Violations of business logic and data integrity before downstream BI usage.
 
 <details>
 <summary><b>Click to reveal answer</b></summary>
 
-**Correct Answer:** **D**  
-*Explanation:* Data assertions act as automated unit tests for data, catching broken primary keys or unexpected nulls before BI tools consume the tables.
+**Correct Answer:** **D**<br>
+*Explanation:* Assertions act as unit tests for your data tables before stakeholders query them.
 </details>
+
 
 ---
 
 ## 🤖 Data Science & Machine Learning
 
-### 7. Why should you split your data first, then fit a scaler (e.g., `StandardScaler`) or imputer exclusively on the training set?
-- **A)** It prevents data leakage, where information from the test set subtly informs the training process.
-- **B)** It reduces the memory footprint of the NumPy arrays during cross-validation.
-- **C)** It forces the test set to have a mean of zero and standard deviation of one.
-- **D)** It is required by scikit-learn syntax rules to avoid a compilation error.
+### 7. Why should you split your data first, then fit a scaler (e.g., StandardScaler) exclusively on the training set?
+- **A)** Prevents data leakage from test set statistics into the training process.
+- **B)** Reduces NumPy array memory footprint.
+- **C)** Forces the test set to have a mean of zero.
+- **D)** Required by scikit-learn to avoid syntax errors.
 
 <details>
 <summary><b>Click to reveal answer</b></summary>
 
-**Correct Answer:** **A**  
-*Explanation:* Fitting preprocessing transformers on the full dataset leaks test set statistics (mean, variance) into training, leading to overly optimistic validation scores.
+**Correct Answer:** **A**<br>
+*Explanation:* Fitting on the whole dataset leaks test distribution metrics into training, inflating validation scores.
 </details>
 
----
-
-### 8. You are building a fraud detection classifier where fraudulent transactions represent only 0.1% of all data. Which evaluation metric is generally more informative than raw accuracy?
+### 8. For a fraud classifier where fraud is 0.1% of data, which metric beats raw accuracy?
 - **A)** Mean Absolute Error (MAE)
 - **B)** Inertia
 - **C)** Area Under the Precision-Recall Curve (PR-AUC) or F1-Score
@@ -128,40 +122,163 @@ The repository includes a collapsible-answer Markdown quiz, a browser-based quiz
 <details>
 <summary><b>Click to reveal answer</b></summary>
 
-**Correct Answer:** **C**  
-*Explanation:* In severely imbalanced datasets, a dummy model predicting "not fraud" gets 99.9% accuracy. PR-AUC and F1-Score directly evaluate performance on the rare minority class.
+**Correct Answer:** **C**<br>
+*Explanation:* PR-AUC and F1 focus on minority class performance where accuracy is misleadingly high.
 </details>
+
 
 ---
 
 ## 📈 Business Intelligence
 
-### 9. In Microsoft Power BI, what is a key difference between a DAX Calculated Column and a DAX Measure?
-- **A)** Measures can only be used in line charts, while calculated columns work in slicers.
-- **B)** Calculated columns cannot reference other tables, unlike measures.
-- **C)** Measures permanently alter the underlying database schema in SQL Server.
-- **D)** Calculated columns are evaluated row-by-row during data refresh and consume model memory, whereas measures are evaluated on-the-fly in context.
+### 9. In Power BI, what distinguishes a DAX Calculated Column from a DAX Measure?
+- **A)** Measures only work in line charts.
+- **B)** Calculated columns cannot reference other tables.
+- **C)** Measures alter the underlying SQL Server schema.
+- **D)** Calculated columns evaluate row-by-row at refresh (using RAM); measures evaluate dynamically.
 
 <details>
 <summary><b>Click to reveal answer</b></summary>
 
-**Correct Answer:** **D**  
-*Explanation:* Calculated columns materialize static values for every row in RAM during refresh, whereas measures calculate dynamically based on visual filter context.
+**Correct Answer:** **D**<br>
+*Explanation:* Calculated columns are stored in memory per row; measures compute on-the-fly based on report filters.
 </details>
+
+### 10. Which visual best displays distribution, median, and spread across multiple categories?
+- **A)** A 12-slice pie chart
+- **B)** A box plot or violin plot
+- **C)** A stacked area chart
+- **D)** A single-value KPI card
+
+<details>
+<summary><b>Click to reveal answer</b></summary>
+
+**Correct Answer:** **B**<br>
+*Explanation:* Box and violin plots display medians, quartiles, and outliers across categories.
+</details>
+
 
 ---
 
-### 10. Which visualization choice is most effective for displaying the distribution, median, and spread of continuous numerical data across multiple categorical groups?
-- **A)** A pie chart with 12 slices
-- **B)** A box plot or violin plot
-- **C)** A stacked area chart
-- **D)** A standard single-value KPI card
+## 🧮 SQL
+
+### 11. What is the key difference between RANK() and DENSE_RANK() when there is a tie?
+- **A)** RANK() throws an error on ties; DENSE_RANK() ignores ties.
+- **B)** RANK() leaves gaps in numbering (1, 1, 3), while DENSE_RANK() does not (1, 1, 2).
+- **C)** DENSE_RANK() requires ORDER BY; RANK() does not.
+- **D)** RANK() sorts descending by default.
 
 <details>
 <summary><b>Click to reveal answer</b></summary>
 
-**Correct Answer:** **B**  
-*Explanation:* Box plots and violin plots clearly summarize medians, interquartile ranges (spread), and outliers across multiple categories.
+**Correct Answer:** **B**<br>
+*Explanation:* RANK() skips numbers after tied values (1, 1, 3), whereas DENSE_RANK() assigns consecutive ranks (1, 1, 2).
+</details>
+
+### 12. Why avoid wrapping an indexed date column in a function like YEAR(order_date) in a WHERE clause?
+- **A)** YEAR() returns a string instead of an integer.
+- **B)** It can make the predicate non-SARGable, preventing efficient index seeks or partition pruning.
+- **C)** SQL engines forbid functions inside WHERE clauses.
+- **D)** It automatically converts the query into a CROSS JOIN.
+
+<details>
+<summary><b>Click to reveal answer</b></summary>
+
+**Correct Answer:** **B**<br>
+*Explanation:* Non-SARGable expressions can prevent index seeks or partition pruning; use a date range instead.
+</details>
+
+
+---
+
+## 📊 Power BI & DAX
+
+### 13. What does REMOVEFILTERS(Sales[Region]) inside CALCULATE() accomplish?
+- **A)** Deletes blank Region rows from the underlying table.
+- **B)** Clears active filters on Sales[Region] during measure evaluation.
+- **C)** Hides the Region slicer on the report canvas.
+- **D)** Converts Region text values to integers.
+
+<details>
+<summary><b>Click to reveal answer</b></summary>
+
+**Correct Answer:** **B**<br>
+*Explanation:* REMOVEFILTERS() modifies filter context inside CALCULATE(), commonly used for percent-of-total calculations.
+</details>
+
+### 14. Why use USERELATIONSHIP() in a star schema with multiple date columns such as OrderDate and ShipDate?
+- **A)** It activates an inactive relationship for a calculation, since only one relationship between the tables can be active at a time.
+- **B)** Date tables cannot connect to fact tables without DAX.
+- **C)** It merges OrderDate and ShipDate into a single column.
+- **D)** It disables row-level security for date fields.
+
+<details>
+<summary><b>Click to reveal answer</b></summary>
+
+**Correct Answer:** **A**<br>
+*Explanation:* USERELATIONSHIP() temporarily activates an inactive relationship inside CALCULATE().
+</details>
+
+
+---
+
+## 🏗️ dbt
+
+### 15. What is the primary purpose of the {{ ref('model_name') }} Jinja function in dbt?
+- **A)** Exports the model to a local CSV file.
+- **B)** Builds the dependency DAG and dynamically resolves the target environment schema/table.
+- **C)** Encrypts sensitive columns automatically.
+- **D)** Schedules hourly cron runs.
+
+<details>
+<summary><b>Click to reveal answer</b></summary>
+
+**Correct Answer:** **B**<br>
+*Explanation:* ref() establishes lineage between models so dbt runs them in the right order across environments.
+</details>
+
+### 16. In a dbt incremental model, what does the is_incremental() macro check?
+- **A)** Whether the source CSV file is larger than 1 GB.
+- **B)** Whether the target table exists and a full refresh was not requested.
+- **C)** Whether all unit tests passed on the previous run.
+- **D)** Whether the warehouse is using Snowflake.
+
+<details>
+<summary><b>Click to reveal answer</b></summary>
+
+**Correct Answer:** **B**<br>
+*Explanation:* is_incremental() is true when the target relation exists and dbt is not running a full refresh.
+</details>
+
+
+---
+
+## 🐍 Python
+
+### 17. In pandas, why are vectorized operations preferred over .iterrows() on large DataFrames?
+- **A)** .iterrows() drops null values automatically.
+- **B)** Vectorized operations execute in compiled C/NumPy routines instead of slow Python loops.
+- **C)** .iterrows() fails above 1,000 rows.
+- **D)** Vectorized operations use zero RAM.
+
+<details>
+<summary><b>Click to reveal answer</b></summary>
+
+**Correct Answer:** **B**<br>
+*Explanation:* Vectorization delegates array operations to C/NumPy, avoiding Python object overhead on every row.
+</details>
+
+### 18. When reading a multi-gigabyte CSV in pandas on a machine with limited RAM, which parameter helps process it in batches?
+- **A)** chunksize=50000
+- **B)** index_col=False
+- **C)** low_memory=False
+- **D)** engine='python'
+
+<details>
+<summary><b>Click to reveal answer</b></summary>
+
+**Correct Answer:** **A**<br>
+*Explanation:* chunksize returns an iterator of manageable DataFrame batches instead of loading the entire file at once.
 </details>
 
 ---
@@ -170,7 +287,8 @@ The repository includes a collapsible-answer Markdown quiz, a browser-based quiz
 
 - **Web:** open `index.html` directly, or deploy the repository root with GitHub Pages or Vercel.
 - **Terminal:** run `python quiz.py` (Python 3; no third-party packages required).
-- **CI:** pushes and pull requests targeting `main` or `master` run the quiz integrity and CLI checks in [`.github/workflows/validate-quiz.yml`](.github/workflows/validate-quiz.yml).
+- **Sync:** run `python sync_quiz.py` after editing `quiz.py` to regenerate the README and browser questions.
+- **CI:** pushes and pull requests targeting `main` or `master` validate the questions, generated files, and CLI in [`.github/workflows/validate-quiz.yml`](.github/workflows/validate-quiz.yml).
 
 ### Deploy
 

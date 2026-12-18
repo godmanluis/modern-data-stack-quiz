@@ -84,118 +84,226 @@
   </main>
 
   <script>
+    // QUESTIONS_DATA_START
     const ALL_QUESTIONS = [
       {
-        domain: "Data Engineering",
-        question: "What is a primary advantage of the ELT pattern over traditional ETL in cloud warehouses?",
-        options: [
-          "Minimizes raw data storage costs by filtering everything before landing.",
-          "Completely eliminates the need for schema definitions.",
-          "Leverages elastic cloud warehouse compute to transform data after loading.",
-          "Ensures real-time streaming with zero pipeline lag."
-        ],
-        answer: 2,
-        explanation: "ELT pushes heavy transformations down into scalable cloud warehouses (Snowflake, BigQuery, Databricks)."
+            "domain": "Data Engineering",
+            "question": "What is a primary advantage of the ELT pattern over traditional ETL in cloud warehouses?",
+            "options": [
+                  "Minimizes raw data storage costs by filtering everything before landing.",
+                  "Completely eliminates the need for schema definitions.",
+                  "Leverages elastic cloud warehouse compute to transform data after loading.",
+                  "Ensures real-time streaming with zero pipeline lag."
+            ],
+            "answer": 2,
+            "explanation": "ELT pushes heavy transformations into scalable cloud warehouses (Snowflake, BigQuery, Databricks)."
       },
       {
-        domain: "Data Engineering",
-        question: "In stream processing (Flink, Kafka Streams), what does a 'tumbling window' do?",
-        options: [
-          "Groups events into contiguous, non-overlapping time intervals.",
-          "Creates overlapping intervals that slide forward continuously.",
-          "Triggers computations only when the stream goes idle.",
-          "Retains data indefinitely in a compact topic log."
-        ],
-        answer: 0,
-        explanation: "Tumbling windows slice streams into fixed-size, non-overlapping chunks (e.g., every 5 minutes)."
+            "domain": "Data Engineering",
+            "question": "In stream processing (Flink, Kafka Streams), what does a 'tumbling window' do?",
+            "options": [
+                  "Groups events into contiguous, non-overlapping time intervals.",
+                  "Creates overlapping intervals that slide forward continuously.",
+                  "Triggers computations only when the stream goes idle.",
+                  "Retains data indefinitely in a compact topic log."
+            ],
+            "answer": 0,
+            "explanation": "Tumbling windows slice streams into fixed-size, non-overlapping chunks (e.g., every 5 minutes)."
       },
       {
-        domain: "SQL & Warehousing",
-        question: "What is the key difference between RANK() and DENSE_RANK() in SQL window functions when there is a tie?",
-        options: [
-          "RANK() throws an error on ties; DENSE_RANK() ignores ties.",
-          "RANK() leaves gaps in subsequent numbering (1, 1, 3), whereas DENSE_RANK() does not (1, 1, 2).",
-          "DENSE_RANK() requires an ORDER BY clause, while RANK() does not.",
-          "RANK() sorts descending by default, while DENSE_RANK() sorts ascending."
-        ],
-        answer: 1,
-        explanation: "RANK() skips numbers after tied values (1, 1, 3), while DENSE_RANK() assigns consecutive integers (1, 1, 2)."
+            "domain": "Data Engineering",
+            "question": "In a columnar cloud warehouse, what is the primary benefit of partitioning a table by date?",
+            "options": [
+                  "Allows query engines to skip scanning irrelevant data blocks (partition pruning).",
+                  "Automatically encrypts data at rest using AES-256.",
+                  "Maintains a B-tree index on every text column.",
+                  "Converts strings into integer hashes to save RAM."
+            ],
+            "answer": 0,
+            "explanation": "Partition pruning lets the engine ignore storage blocks outside your date filter, saving cost and time."
       },
       {
-        domain: "SQL & Warehousing",
-        question: "In SQL query execution order, which clause is evaluated before the SELECT projection?",
-        options: ["ORDER BY", "LIMIT / TOP", "HAVING", "UNION"],
-        answer: 2,
-        explanation: "Logical SQL execution runs FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY -> LIMIT."
+            "domain": "Analytics Engineering",
+            "question": "In a star schema design, what typically characterizes a Dimension table?",
+            "options": [
+                  "Contains high-volume transactional measurements and foreign keys.",
+                  "Heavily normalized into 3NF/BCNF to save storage.",
+                  "Contains only pre-computed daily summary numbers.",
+                  "Stores descriptive attributes (customer, region) and a primary key to slice facts."
+            ],
+            "answer": 3,
+            "explanation": "Dimensions provide the descriptive 'who, what, where, when' context for numeric fact tables."
       },
       {
-        domain: "Analytics Engineering (dbt)",
-        question: "When using dbt, which materialization processes only new or updated records since the last run?",
-        options: ["view", "incremental", "table", "ephemeral"],
-        answer: 1,
-        explanation: "Incremental models insert or update only new records, avoiding expensive full table rebuilds."
+            "domain": "Analytics Engineering",
+            "question": "In dbt, which materialization strategy processes only new/updated records since the last run?",
+            "options": [
+                  "view",
+                  "incremental",
+                  "table",
+                  "ephemeral"
+            ],
+            "answer": 1,
+            "explanation": "Incremental models insert or update only new records, avoiding full table rebuilds."
       },
       {
-        domain: "Analytics Engineering (dbt)",
-        question: "In dbt, what is the purpose of the ref('model_name') Jinja function?",
-        options: [
-          "It exports the model directly as a CSV to local storage.",
-          "It builds the DAG dependency graph and resolves the target schema/table dynamically.",
-          "It encrypts PII columns automatically.",
-          "It schedules the model to run every hour."
-        ],
-        answer: 1,
-        explanation: "ref() tells dbt which upstream models must run first and dynamically injects the proper environment schema."
+            "domain": "Analytics Engineering",
+            "question": "What are generic data assertions (like `not_null` and `unique` in dbt) designed to catch?",
+            "options": [
+                  "Syntax errors in the warehouse compiler.",
+                  "Slow execution times of window functions.",
+                  "Cloud storage billing spikes.",
+                  "Violations of business logic and data integrity before downstream BI usage."
+            ],
+            "answer": 3,
+            "explanation": "Assertions act as unit tests for your data tables before stakeholders query them."
       },
       {
-        domain: "Power BI & DAX",
-        question: "In Power BI, what distinguishes a DAX Calculated Column from a DAX Measure?",
-        options: [
-          "Measures only work in line charts.",
-          "Calculated columns cannot reference other tables.",
-          "Measures alter the underlying SQL Server schema.",
-          "Calculated columns evaluate row-by-row at refresh (using RAM); measures evaluate dynamically."
-        ],
-        answer: 3,
-        explanation: "Calculated columns are stored in memory per row; measures compute on-the-fly based on report filter context."
+            "domain": "Data Science & ML",
+            "question": "Why should you split your data first, then fit a scaler (e.g., StandardScaler) exclusively on the training set?",
+            "options": [
+                  "Prevents data leakage from test set statistics into the training process.",
+                  "Reduces NumPy array memory footprint.",
+                  "Forces the test set to have a mean of zero.",
+                  "Required by scikit-learn to avoid syntax errors."
+            ],
+            "answer": 0,
+            "explanation": "Fitting on the whole dataset leaks test distribution metrics into training, inflating validation scores."
       },
       {
-        domain: "Power BI & DAX",
-        question: "What does REMOVEFILTERS(Sales[Region]) inside a CALCULATE() expression do in DAX?",
-        options: [
-          "Deletes all rows where Region is blank from the data model.",
-          "Clears any active filters on the Region column when evaluating the measure.",
-          "Hides the Region slicer from the report canvas.",
-          "Converts Region from text to a numeric key."
-        ],
-        answer: 1,
-        explanation: "REMOVEFILTERS() modifies the filter context inside CALCULATE(), commonly used for percent-of-total calculations."
+            "domain": "Data Science & ML",
+            "question": "For a fraud classifier where fraud is 0.1% of data, which metric beats raw accuracy?",
+            "options": [
+                  "Mean Absolute Error (MAE)",
+                  "Inertia",
+                  "Area Under the Precision-Recall Curve (PR-AUC) or F1-Score",
+                  "Adjusted R-squared"
+            ],
+            "answer": 2,
+            "explanation": "PR-AUC and F1 focus on minority class performance where accuracy is misleadingly high."
       },
       {
-        domain: "Python & Data Science",
-        question: "Why should you split your data first, then fit a scaler (e.g., StandardScaler) only on the training set?",
-        options: [
-          "It prevents data leakage from test set statistics into the training process.",
-          "It reduces NumPy array memory footprint.",
-          "It forces the test set to have a mean of zero.",
-          "It is required by scikit-learn to avoid syntax errors."
-        ],
-        answer: 0,
-        explanation: "Fitting on the full dataset leaks test distribution metrics into training, inflating validation scores."
+            "domain": "Business Intelligence",
+            "question": "In Power BI, what distinguishes a DAX Calculated Column from a DAX Measure?",
+            "options": [
+                  "Measures only work in line charts.",
+                  "Calculated columns cannot reference other tables.",
+                  "Measures alter the underlying SQL Server schema.",
+                  "Calculated columns evaluate row-by-row at refresh (using RAM); measures evaluate dynamically."
+            ],
+            "answer": 3,
+            "explanation": "Calculated columns are stored in memory per row; measures compute on-the-fly based on report filters."
       },
       {
-        domain: "Python & Data Science",
-        question: "In pandas, why are vectorized operations preferred over .iterrows() on large DataFrames?",
-        options: [
-          ".iterrows() automatically drops null values.",
-          "Vectorized operations execute in optimized C/NumPy routines rather than slow Python loops.",
-          ".iterrows() only works on DataFrames with fewer than 1,000 rows.",
-          "Vectorized operations bypass RAM completely."
-        ],
-        answer: 1,
-        explanation: "Vectorization delegates array math to compiled C code, making it much faster than row-by-row Python loops."
+            "domain": "Business Intelligence",
+            "question": "Which visual best displays distribution, median, and spread across multiple categories?",
+            "options": [
+                  "A 12-slice pie chart",
+                  "A box plot or violin plot",
+                  "A stacked area chart",
+                  "A single-value KPI card"
+            ],
+            "answer": 1,
+            "explanation": "Box and violin plots display medians, quartiles, and outliers across categories."
+      },
+      {
+            "domain": "SQL",
+            "question": "What is the key difference between RANK() and DENSE_RANK() when there is a tie?",
+            "options": [
+                  "RANK() throws an error on ties; DENSE_RANK() ignores ties.",
+                  "RANK() leaves gaps in numbering (1, 1, 3), while DENSE_RANK() does not (1, 1, 2).",
+                  "DENSE_RANK() requires ORDER BY; RANK() does not.",
+                  "RANK() sorts descending by default."
+            ],
+            "answer": 1,
+            "explanation": "RANK() skips numbers after tied values (1, 1, 3), whereas DENSE_RANK() assigns consecutive ranks (1, 1, 2)."
+      },
+      {
+            "domain": "SQL",
+            "question": "Why avoid wrapping an indexed date column in a function like YEAR(order_date) in a WHERE clause?",
+            "options": [
+                  "YEAR() returns a string instead of an integer.",
+                  "It can make the predicate non-SARGable, preventing efficient index seeks or partition pruning.",
+                  "SQL engines forbid functions inside WHERE clauses.",
+                  "It automatically converts the query into a CROSS JOIN."
+            ],
+            "answer": 1,
+            "explanation": "Non-SARGable expressions can prevent index seeks or partition pruning; use a date range instead."
+      },
+      {
+            "domain": "Power BI DAX",
+            "question": "What does REMOVEFILTERS(Sales[Region]) inside CALCULATE() accomplish?",
+            "options": [
+                  "Deletes blank Region rows from the underlying table.",
+                  "Clears active filters on Sales[Region] during measure evaluation.",
+                  "Hides the Region slicer on the report canvas.",
+                  "Converts Region text values to integers."
+            ],
+            "answer": 1,
+            "explanation": "REMOVEFILTERS() modifies filter context inside CALCULATE(), commonly used for percent-of-total calculations."
+      },
+      {
+            "domain": "Power BI DAX",
+            "question": "Why use USERELATIONSHIP() in a star schema with multiple date columns such as OrderDate and ShipDate?",
+            "options": [
+                  "It activates an inactive relationship for a calculation, since only one relationship between the tables can be active at a time.",
+                  "Date tables cannot connect to fact tables without DAX.",
+                  "It merges OrderDate and ShipDate into a single column.",
+                  "It disables row-level security for date fields."
+            ],
+            "answer": 0,
+            "explanation": "USERELATIONSHIP() temporarily activates an inactive relationship inside CALCULATE()."
+      },
+      {
+            "domain": "dbt",
+            "question": "What is the primary purpose of the {{ ref('model_name') }} Jinja function in dbt?",
+            "options": [
+                  "Exports the model to a local CSV file.",
+                  "Builds the dependency DAG and dynamically resolves the target environment schema/table.",
+                  "Encrypts sensitive columns automatically.",
+                  "Schedules hourly cron runs."
+            ],
+            "answer": 1,
+            "explanation": "ref() establishes lineage between models so dbt runs them in the right order across environments."
+      },
+      {
+            "domain": "dbt",
+            "question": "In a dbt incremental model, what does the is_incremental() macro check?",
+            "options": [
+                  "Whether the source CSV file is larger than 1 GB.",
+                  "Whether the target table exists and a full refresh was not requested.",
+                  "Whether all unit tests passed on the previous run.",
+                  "Whether the warehouse is using Snowflake."
+            ],
+            "answer": 1,
+            "explanation": "is_incremental() is true when the target relation exists and dbt is not running a full refresh."
+      },
+      {
+            "domain": "Python",
+            "question": "In pandas, why are vectorized operations preferred over .iterrows() on large DataFrames?",
+            "options": [
+                  ".iterrows() drops null values automatically.",
+                  "Vectorized operations execute in compiled C/NumPy routines instead of slow Python loops.",
+                  ".iterrows() fails above 1,000 rows.",
+                  "Vectorized operations use zero RAM."
+            ],
+            "answer": 1,
+            "explanation": "Vectorization delegates array operations to C/NumPy, avoiding Python object overhead on every row."
+      },
+      {
+            "domain": "Python",
+            "question": "When reading a multi-gigabyte CSV in pandas on a machine with limited RAM, which parameter helps process it in batches?",
+            "options": [
+                  "chunksize=50000",
+                  "index_col=False",
+                  "low_memory=False",
+                  "engine='python'"
+            ],
+            "answer": 0,
+            "explanation": "chunksize returns an iterator of manageable DataFrame batches instead of loading the entire file at once."
       }
-    ];
+];
+    // QUESTIONS_DATA_END
 
     let selectedDomain = "All";
     let activeQuestions = [];

@@ -1,4 +1,4 @@
-name: Validate Data Quiz Integrity
+name: Validate Data Quiz Integrity & Sync
 
 on:
   push:
@@ -41,6 +41,17 @@ jobs:
 
           print(f"All {len(quiz.QUESTIONS)} questions passed schema and uniqueness validation.")
           PY
+
+      - name: Verify README.md and index.html are synced with quiz.py
+        run: |
+          python sync_quiz.py
+          if ! git diff --quiet -- README.md index.html; then
+            echo "Out of sync! README.md or index.html does not match quiz.py."
+            echo "Please run 'python sync_quiz.py' locally and commit the generated files."
+            git diff --stat -- README.md index.html
+            exit 1
+          fi
+          echo "README.md and index.html are in sync with quiz.py."
 
       - name: Simulate full CLI execution
         run: |
