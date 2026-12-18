@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Modern Data Stack &amp; Specializations Quiz</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --correct: #10b981;
+      --correct-bg: rgba(16, 185, 129, 0.15);
+      --wrong: #ef4444;
+      --wrong-bg: rgba(239, 68, 68, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 2rem 1rem; }
+    .container { width: 100%; max-width: 720px; }
+    header { text-align: center; margin-bottom: 1.5rem; }
+    header h1 { font-size: 1.75rem; margin-bottom: 0.4rem; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem; }
+    .filter-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 0.4rem 0.85rem; border-radius: 999px; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+    .filter-btn:hover, .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    .meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 0.85rem; color: var(--muted); }
+    .badge { background: rgba(59, 130, 246, 0.2); color: #60a5fa; padding: 0.25rem 0.65rem; border-radius: 6px; font-weight: 600; }
+    .question { font-size: 1.15rem; line-height: 1.5; margin-bottom: 1.25rem; font-weight: 500; }
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option-btn { text-align: left; background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 0.9rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.95rem; transition: 0.15s; }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: rgba(59, 130, 246, 0.08); }
+    .option-btn.correct { border-color: var(--correct); background: var(--correct-bg); color: #6ee7b7; }
+    .option-btn.wrong { border-color: var(--wrong); background: var(--wrong-bg); color: #fca5a5; }
+    .option-btn:disabled { cursor: default; }
+    .explanation { margin-top: 1.25rem; padding: 1rem; border-radius: 8px; background: rgba(148, 163, 184, 0.1); border-left: 4px solid var(--primary); font-size: 0.92rem; line-height: 1.5; display: none; }
+    .actions { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 0.65rem 1.4rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; display: none; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .results { text-align: center; display: none; }
+    .score-big { font-size: 3rem; font-weight: 700; color: var(--primary); margin: 0.5rem 0; }
+    .breakdown { text-align: left; margin: 1.5rem 0; display: flex; flex-direction: column; gap: 0.6rem; }
+    .breakdown-item { display: flex; justify-content: space-between; padding: 0.65rem 1rem; background: #0f172a; border-radius: 8px; font-size: 0.92rem; }
+    button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    @media (max-width: 480px) { .card { padding: 1.25rem; } .meta { gap: 0.75rem; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>📊 Modern Data Stack Quiz</h1>
+      <p>Test your skills across Data Engineering, SQL, dbt, Power BI DAX, and Python</p>
+    </header>
+
+    <nav class="filters" id="filterBar" aria-label="Filter quiz questions by domain"></nav>
+
+    <section class="card" id="quizCard" aria-live="polite">
+      <div class="meta">
+        <span class="badge" id="domainBadge">Domain</span>
+        <span id="progressText"></span>
+      </div>
+      <h2 class="question" id="questionText"></h2>
+      <div class="options" id="optionsContainer"></div>
+      <div class="explanation" id="explanationBox" role="status"></div>
+      <div class="actions">
+        <button class="btn-primary" id="nextBtn" type="button">Next Question →</button>
+      </div>
+    </section>
+
+    <section class="card results" id="resultsCard" aria-live="polite">
+      <h2>Quiz Complete!</h2>
+      <div class="score-big" id="finalScore">0%</div>
+      <p id="scoreSummary" style="color: var(--muted);"></p>
+      <div class="breakdown" id="domainBreakdown"></div>
+      <button class="btn-primary" id="restartBtn" type="button" style="display: inline-block;">Restart Quiz</button>
+    </section>
+  </main>
+
+  <script>
+    const ALL_QUESTIONS = [
+      {
+        domain: "Data Engineering",
+        question: "What is a primary advantage of the ELT pattern over traditional ETL in cloud warehouses?",
+        options: [
+          "Minimizes raw data storage costs by filtering everything before landing.",
+          "Completely eliminates the need for schema definitions.",
+          "Leverages elastic cloud warehouse compute to transform data after loading.",
+          "Ensures real-time streaming with zero pipeline lag."
+        ],
+        answer: 2,
+        explanation: "ELT pushes heavy transformations down into scalable cloud warehouses (Snowflake, BigQuery, Databricks)."
+      },
+      {
+        domain: "Data Engineering",
+        question: "In stream processing (Flink, Kafka Streams), what does a 'tumbling window' do?",
+        options: [
+          "Groups events into contiguous, non-overlapping time intervals.",
+          "Creates overlapping intervals that slide forward continuously.",
+          "Triggers computations only when the stream goes idle.",
+          "Retains data indefinitely in a compact topic log."
+        ],
+        answer: 0,
+        explanation: "Tumbling windows slice streams into fixed-size, non-overlapping chunks (e.g., every 5 minutes)."
+      },
+      {
+        domain: "SQL & Warehousing",
+        question: "What is the key difference between RANK() and DENSE_RANK() in SQL window functions when there is a tie?",
+        options: [
+          "RANK() throws an error on ties; DENSE_RANK() ignores ties.",
+          "RANK() leaves gaps in subsequent numbering (1, 1, 3), whereas DENSE_RANK() does not (1, 1, 2).",
+          "DENSE_RANK() requires an ORDER BY clause, while RANK() does not.",
+          "RANK() sorts descending by default, while DENSE_RANK() sorts ascending."
+        ],
+        answer: 1,
+        explanation: "RANK() skips numbers after tied values (1, 1, 3), while DENSE_RANK() assigns consecutive integers (1, 1, 2)."
+      },
+      {
+        domain: "SQL & Warehousing",
+        question: "In SQL query execution order, which clause is evaluated before the SELECT projection?",
+        options: ["ORDER BY", "LIMIT / TOP", "HAVING", "UNION"],
+        answer: 2,
+        explanation: "Logical SQL execution runs FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY -> LIMIT."
+      },
+      {
+        domain: "Analytics Engineering (dbt)",
+        question: "When using dbt, which materialization processes only new or updated records since the last run?",
+        options: ["view", "incremental", "table", "ephemeral"],
+        answer: 1,
+        explanation: "Incremental models insert or update only new records, avoiding expensive full table rebuilds."
+      },
+      {
+        domain: "Analytics Engineering (dbt)",
+        question: "In dbt, what is the purpose of the ref('model_name') Jinja function?",
+        options: [
+          "It exports the model directly as a CSV to local storage.",
+          "It builds the DAG dependency graph and resolves the target schema/table dynamically.",
+          "It encrypts PII columns automatically.",
+          "It schedules the model to run every hour."
+        ],
+        answer: 1,
+        explanation: "ref() tells dbt which upstream models must run first and dynamically injects the proper environment schema."
+      },
+      {
+        domain: "Power BI & DAX",
+        question: "In Power BI, what distinguishes a DAX Calculated Column from a DAX Measure?",
+        options: [
+          "Measures only work in line charts.",
+          "Calculated columns cannot reference other tables.",
+          "Measures alter the underlying SQL Server schema.",
+          "Calculated columns evaluate row-by-row at refresh (using RAM); measures evaluate dynamically."
+        ],
+        answer: 3,
+        explanation: "Calculated columns are stored in memory per row; measures compute on-the-fly based on report filter context."
+      },
+      {
+        domain: "Power BI & DAX",
+        question: "What does REMOVEFILTERS(Sales[Region]) inside a CALCULATE() expression do in DAX?",
+        options: [
+          "Deletes all rows where Region is blank from the data model.",
+          "Clears any active filters on the Region column when evaluating the measure.",
+          "Hides the Region slicer from the report canvas.",
+          "Converts Region from text to a numeric key."
+        ],
+        answer: 1,
+        explanation: "REMOVEFILTERS() modifies the filter context inside CALCULATE(), commonly used for percent-of-total calculations."
+      },
+      {
+        domain: "Python & Data Science",
+        question: "Why should you split your data first, then fit a scaler (e.g., StandardScaler) only on the training set?",
+        options: [
+          "It prevents data leakage from test set statistics into the training process.",
+          "It reduces NumPy array memory footprint.",
+          "It forces the test set to have a mean of zero.",
+          "It is required by scikit-learn to avoid syntax errors."
+        ],
+        answer: 0,
+        explanation: "Fitting on the full dataset leaks test distribution metrics into training, inflating validation scores."
+      },
+      {
+        domain: "Python & Data Science",
+        question: "In pandas, why are vectorized operations preferred over .iterrows() on large DataFrames?",
+        options: [
+          ".iterrows() automatically drops null values.",
+          "Vectorized operations execute in optimized C/NumPy routines rather than slow Python loops.",
+          ".iterrows() only works on DataFrames with fewer than 1,000 rows.",
+          "Vectorized operations bypass RAM completely."
+        ],
+        answer: 1,
+        explanation: "Vectorization delegates array math to compiled C code, making it much faster than row-by-row Python loops."
+      }
+    ];
+
+    let selectedDomain = "All";
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let domainStats = {};
+    const domains = ["All", ...new Set(ALL_QUESTIONS.map(question => question.domain))];
+
+    function renderFilters() {
+      const bar = document.getElementById("filterBar");
+      bar.replaceChildren();
+      domains.forEach(domain => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "filter-btn" + (domain === selectedDomain ? " active" : "");
+        button.textContent = domain;
+        button.setAttribute("aria-pressed", String(domain === selectedDomain));
+        button.addEventListener("click", () => {
+          selectedDomain = domain;
+          renderFilters();
+          startQuiz();
+        });
+        bar.appendChild(button);
+      });
+    }
+
+    function startQuiz() {
+      activeQuestions = selectedDomain === "All"
+        ? [...ALL_QUESTIONS]
+        : ALL_QUESTIONS.filter(question => question.domain === selectedDomain);
+      currentIndex = 0;
+      score = 0;
+      domainStats = {};
+      document.getElementById("resultsCard").style.display = "none";
+      document.getElementById("quizCard").style.display = "block";
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const question = activeQuestions[currentIndex];
+      document.getElementById("domainBadge").textContent = question.domain;
+      document.getElementById("progressText").textContent = `Question ${currentIndex + 1} of ${activeQuestions.length}`;
+      document.getElementById("questionText").textContent = question.question;
+
+      const explanation = document.getElementById("explanationBox");
+      explanation.style.display = "none";
+      explanation.replaceChildren();
+
+      const nextButton = document.getElementById("nextBtn");
+      nextButton.style.display = "none";
+      nextButton.textContent = currentIndex === activeQuestions.length - 1 ? "See Results" : "Next Question →";
+
+      const options = document.getElementById("optionsContainer");
+      options.replaceChildren();
+      question.options.forEach((text, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option-btn";
+        button.textContent = `${String.fromCharCode(65 + index)}) ${text}`;
+        button.addEventListener("click", () => handleAnswer(index, button));
+        options.appendChild(button);
+      });
+    }
+
+    function handleAnswer(chosenIndex, chosenButton) {
+      const question = activeQuestions[currentIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(button => { button.disabled = true; });
+
+      if (!domainStats[question.domain]) domainStats[question.domain] = { correct: 0, total: 0 };
+      domainStats[question.domain].total++;
+
+      if (chosenIndex === question.answer) {
+        chosenButton.classList.add("correct");
+        score++;
+        domainStats[question.domain].correct++;
+      } else {
+        chosenButton.classList.add("wrong");
+        buttons[question.answer].classList.add("correct");
+      }
+
+      const explanation = document.getElementById("explanationBox");
+      const label = document.createElement("strong");
+      label.textContent = "Explanation: ";
+      explanation.append(label, document.createTextNode(question.explanation));
+      explanation.style.display = "block";
+      document.getElementById("nextBtn").style.display = "inline-block";
+    }
+
+    function showResults() {
+      document.getElementById("quizCard").style.display = "none";
+      document.getElementById("resultsCard").style.display = "block";
+      const percentage = Math.round((score / activeQuestions.length) * 100);
+      document.getElementById("finalScore").textContent = `${percentage}%`;
+      document.getElementById("scoreSummary").textContent = `You answered ${score} out of ${activeQuestions.length} questions correctly.`;
+
+      const breakdown = document.getElementById("domainBreakdown");
+      breakdown.replaceChildren();
+      Object.entries(domainStats).forEach(([domain, stats]) => {
+        const row = document.createElement("div");
+        row.className = "breakdown-item";
+        const name = document.createElement("span");
+        name.textContent = domain;
+        const result = document.createElement("strong");
+        result.textContent = `${stats.correct} / ${stats.total}`;
+        row.append(name, result);
+        breakdown.appendChild(row);
+      });
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentIndex++;
+      if (currentIndex < activeQuestions.length) showQuestion();
+      else showResults();
+    });
+    document.getElementById("restartBtn").addEventListener("click", startQuiz);
+
+    renderFilters();
+    startQuiz();
+  </script>
+</body>
+</html>

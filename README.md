@@ -1,8 +1,10 @@
 # 📊 Modern Data Stack & Specializations Quiz
 
-Test your practical knowledge across **Data Engineering**, **Analytics Engineering**, **Data Science**, and **Business Intelligence**.
+Test your practical knowledge across **Data Engineering**, **Analytics Engineering**, **Data Science**, **Business Intelligence**, **SQL**, **dbt**, **Power BI / DAX**, and **Python**.
 
-> **Want to take the interactive version?** Clone this repo and run `python quiz.py` in your terminal!
+> **Try it in your browser:** open [`index.html`](index.html). To play in your terminal, run `python quiz.py`.
+
+The repository includes a collapsible-answer Markdown quiz, a browser-based quiz with topic filters, and a zero-dependency Python CLI. The CLI includes additional stack-specific questions.
 
 ---
 
@@ -102,7 +104,7 @@ Test your practical knowledge across **Data Engineering**, **Analytics Engineeri
 
 ## 🤖 Data Science & Machine Learning
 
-### 7. Why is it critical to fit your scaler (e.g., `StandardScaler`) or imputer exclusively on the training set rather than the entire dataset before train-test splitting?
+### 7. Why should you split your data first, then fit a scaler (e.g., `StandardScaler`) or imputer exclusively on the training set?
 - **A)** It prevents data leakage, where information from the test set subtly informs the training process.
 - **B)** It reduces the memory footprint of the NumPy arrays during cross-validation.
 - **C)** It forces the test set to have a mean of zero and standard deviation of one.
@@ -161,3 +163,16 @@ Test your practical knowledge across **Data Engineering**, **Analytics Engineeri
 **Correct Answer:** **B**  
 *Explanation:* Box plots and violin plots clearly summarize medians, interquartile ranges (spread), and outliers across multiple categories.
 </details>
+
+---
+
+## Run the quiz
+
+- **Web:** open `index.html` directly, or deploy the repository root with GitHub Pages or Vercel.
+- **Terminal:** run `python quiz.py` (Python 3; no third-party packages required).
+- **CI:** pushes and pull requests targeting `main` or `master` run the quiz integrity and CLI checks in [`.github/workflows/validate-quiz.yml`](.github/workflows/validate-quiz.yml).
+
+### Deploy
+
+- **GitHub Pages:** In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
+- **Vercel:** Import this repository with **Other** as the framework preset and `.` as the output directory.

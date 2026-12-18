@@ -1,0 +1,62 @@
+name: Validate Data Quiz Integrity
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run structural integrity checks on quiz.py
+        run: |
+          python - <<'PY'
+          import quiz
+
+          assert quiz.QUESTIONS, "QUESTIONS list cannot be empty."
+          seen_questions = set()
+
+          for idx, question in enumerate(quiz.QUESTIONS, 1):
+              assert question.get("domain", "").strip(), f"Q{idx}: Missing domain"
+              text = question.get("question", "").strip()
+              assert text, f"Q{idx}: Missing question text"
+              assert text not in seen_questions, f"Q{idx}: Duplicate question found"
+              seen_questions.add(text)
+
+              options = question.get("options", {})
+              assert set(options) == {"A", "B", "C", "D"}, f"Q{idx}: Options must be A, B, C, D"
+              assert question.get("answer") in options, f"Q{idx}: Invalid answer key"
+              assert question.get("explanation", "").strip(), f"Q{idx}: Missing explanation"
+
+          print(f"All {len(quiz.QUESTIONS)} questions passed schema and uniqueness validation.")
+          PY
+
+      - name: Simulate full CLI execution
+        run: |
+          python - <<'PY'
+          import subprocess
+          import sys
+          import quiz
+
+          simulated_inputs = "A\n" * len(quiz.QUESTIONS)
+          result = subprocess.run(
+              [sys.executable, "quiz.py"],
+              input=simulated_inputs,
+              text=True,
+              capture_output=True,
+              check=True,
+          )
+          assert "FINAL SCORE:" in result.stdout, "CLI did not reach final score screen."
+          print("CLI end-to-end simulation succeeded.")
+          PY

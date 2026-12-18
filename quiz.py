@@ -75,7 +75,7 @@ QUESTIONS = [
     },
     {
         "domain": "Data Science & ML",
-        "question": "Why fit a scaler (e.g., StandardScaler) exclusively on the training set before splitting?",
+        "question": "Why should you split your data first, then fit a scaler (e.g., StandardScaler) exclusively on the training set?",
         "options": {
             "A": "Prevents data leakage from test set statistics into the training process.",
             "B": "Reduces NumPy array memory footprint.",
@@ -120,6 +120,102 @@ QUESTIONS = [
         },
         "answer": "B",
         "explanation": "Box and violin plots display medians, quartiles, and outliers across categories."
+    },
+    {
+        "domain": "SQL",
+        "question": "What is the key difference between RANK() and DENSE_RANK() when there is a tie?",
+        "options": {
+            "A": "RANK() throws an error on ties; DENSE_RANK() ignores ties.",
+            "B": "RANK() leaves gaps in numbering (1, 1, 3), while DENSE_RANK() does not (1, 1, 2).",
+            "C": "DENSE_RANK() requires ORDER BY; RANK() does not.",
+            "D": "RANK() sorts descending by default."
+        },
+        "answer": "B",
+        "explanation": "RANK() skips numbers after tied values (1, 1, 3), whereas DENSE_RANK() assigns consecutive ranks (1, 1, 2)."
+    },
+    {
+        "domain": "SQL",
+        "question": "Why avoid wrapping an indexed date column in a function like YEAR(order_date) in a WHERE clause?",
+        "options": {
+            "A": "YEAR() returns a string instead of an integer.",
+            "B": "It can make the predicate non-SARGable, preventing efficient index seeks or partition pruning.",
+            "C": "SQL engines forbid functions inside WHERE clauses.",
+            "D": "It automatically converts the query into a CROSS JOIN."
+        },
+        "answer": "B",
+        "explanation": "Non-SARGable expressions can prevent index seeks or partition pruning; use a date range instead."
+    },
+    {
+        "domain": "Power BI DAX",
+        "question": "What does REMOVEFILTERS(Sales[Region]) inside CALCULATE() accomplish?",
+        "options": {
+            "A": "Deletes blank Region rows from the underlying table.",
+            "B": "Clears active filters on Sales[Region] during measure evaluation.",
+            "C": "Hides the Region slicer on the report canvas.",
+            "D": "Converts Region text values to integers."
+        },
+        "answer": "B",
+        "explanation": "REMOVEFILTERS() modifies filter context inside CALCULATE(), commonly used for percent-of-total calculations."
+    },
+    {
+        "domain": "Power BI DAX",
+        "question": "Why use USERELATIONSHIP() in a star schema with multiple date columns such as OrderDate and ShipDate?",
+        "options": {
+            "A": "It activates an inactive relationship for a calculation, since only one relationship between the tables can be active at a time.",
+            "B": "Date tables cannot connect to fact tables without DAX.",
+            "C": "It merges OrderDate and ShipDate into a single column.",
+            "D": "It disables row-level security for date fields."
+        },
+        "answer": "A",
+        "explanation": "USERELATIONSHIP() temporarily activates an inactive relationship inside CALCULATE()."
+    },
+    {
+        "domain": "dbt",
+        "question": "What is the primary purpose of the {{ ref('model_name') }} Jinja function in dbt?",
+        "options": {
+            "A": "Exports the model to a local CSV file.",
+            "B": "Builds the dependency DAG and dynamically resolves the target environment schema/table.",
+            "C": "Encrypts sensitive columns automatically.",
+            "D": "Schedules hourly cron runs."
+        },
+        "answer": "B",
+        "explanation": "ref() establishes lineage between models so dbt runs them in the right order across environments."
+    },
+    {
+        "domain": "dbt",
+        "question": "In a dbt incremental model, what does the is_incremental() macro check?",
+        "options": {
+            "A": "Whether the source CSV file is larger than 1 GB.",
+            "B": "Whether the target table exists and a full refresh was not requested.",
+            "C": "Whether all unit tests passed on the previous run.",
+            "D": "Whether the warehouse is using Snowflake."
+        },
+        "answer": "B",
+        "explanation": "is_incremental() is true when the target relation exists and dbt is not running a full refresh."
+    },
+    {
+        "domain": "Python",
+        "question": "In pandas, why are vectorized operations preferred over .iterrows() on large DataFrames?",
+        "options": {
+            "A": ".iterrows() drops null values automatically.",
+            "B": "Vectorized operations execute in compiled C/NumPy routines instead of slow Python loops.",
+            "C": ".iterrows() fails above 1,000 rows.",
+            "D": "Vectorized operations use zero RAM."
+        },
+        "answer": "B",
+        "explanation": "Vectorization delegates array operations to C/NumPy, avoiding Python object overhead on every row."
+    },
+    {
+        "domain": "Python",
+        "question": "When reading a multi-gigabyte CSV in pandas on a machine with limited RAM, which parameter helps process it in batches?",
+        "options": {
+            "A": "chunksize=50000",
+            "B": "index_col=False",
+            "C": "low_memory=False",
+            "D": "engine='python'"
+        },
+        "answer": "A",
+        "explanation": "chunksize returns an iterator of manageable DataFrame batches instead of loading the entire file at once."
     }
 ]
 
@@ -158,7 +254,7 @@ def run_quiz():
         time.sleep(0.5)
 
     print("\n" + "=" * 60)
-    print(f"🏆 FINAL SCORE: {score}/{len(QUESTIONS)} ({(score/len(QUESTIONS))*100:.0f}%)")
+    print(f"🏆 FINAL SCORE: {score}/{len(QUESTIONS)} ({(score / len(QUESTIONS)) * 100:.0f}%)")
     print("=" * 60)
     print("\nBreakdown by Specialization:")
     for domain, (correct, total) in domain_scores.items():
